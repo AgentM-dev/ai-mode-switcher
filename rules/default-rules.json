@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "agents": [
+    { "id": "claude", "name": "Claude Code", "processes": ["claude.exe"] },
+    { "id": "codex", "name": "Codex", "processes": ["codex.exe"], "pathContains": ["\\OpenAI.Codex_"] },
+    { "id": "antigravity", "name": "Antigravity", "processes": ["agy.exe", "antigravity.exe"] }
+  ],
+  "tools": [
+    { "id": "unity", "name": "Unity", "class": "build", "processes": ["Unity.exe"], "detect": "C:\\Program Files\\Unity\\Hub\\Editor",
+      "shell": "{cmd}Unity(?:\\.exe)?(?=[\"'\\s]|$)(?![\"']?\\s+-{1,2}(?:version|help)\\b)",
+      "headless": { "require": "-(?:executeMethod|runTests|build\\w+|quit)\\b", "missing": "-batchmode\\b", "after": "Unity\\.exe[\"']?(?=\\s)|(?<=^|[\\s;&|])Unity(?=\\s)", "insert": " -batchmode" } },
+    { "id": "blender", "name": "Blender", "class": "gpu", "processes": ["blender.exe"], "detect": "C:\\Program Files\\Blender Foundation",
+      "shell": "{cmd}blender(?:\\.exe)?(?=[\"'\\s]|$)(?![\"']?\\s+(?:--version|--help|-v|-h)\\b)",
+      "headless": { "require": "\\s(?:--python(?:-expr)?|-P|-f|-a|--render-\\w+)\\b", "missing": "\\s(?:-b|--background)\\b", "after": "blender\\.exe[\"']?(?=\\s)|(?<=^|[\\s;&|])blender(?=\\s)", "insert": " -b" } },
+    { "id": "blender-render", "name": "Blender 렌더링", "class": "gpu", "tool": "^mcp__blender__(?:render|bake)$" },
+    { "id": "local-tts", "name": "로컬 음성 생성", "class": "gpu", "tool": "^mcp__(?:irodori-tts|voxcpm2?|audio-studio).*(?:generate|separate|transcribe)" },
+    { "id": "ollama", "name": "Ollama", "class": "gpu", "processes": ["ollama.exe", "llama-server.exe"], "detect": "%LOCALAPPDATA%\\Programs\\Ollama", "shell": "{cmd}ollama(?:\\.exe)?\\s+(?:run|serve)\\b" },
+    { "id": "ffmpeg", "name": "FFmpeg", "class": "gpu", "processes": ["ffmpeg.exe"], "shell": "{cmd}ffmpeg(?:\\.exe)?\\s+.*-i\\s" },
+    { "id": "comfyui", "name": "ComfyUI", "class": "gpu", "shell": "(?:comfyui|stable-diffusion)[\\\\/].*\\.(?:py|bat)\\b" },
+    { "id": "ml-train", "name": "로컬 모델 실행", "class": "gpu", "shell": "{cmd}(?:accelerate|torchrun)\\s|{cmd}python\\S*\\s+\\S*(?:train|infer|generate)\\S*\\.py\\b" },
+    { "id": "js-build", "name": "빌드와 테스트", "class": "build", "shell": "{cmd}(?:npm|pnpm|yarn|bun)\\s+(?:run\\s+)?(?:build|test|e2e)\\b|{cmd}(?:vitest|jest|webpack|next\\s+build|vite\\s+build|turbo\\s+run)\\b" },
+    { "id": "native-build", "name": "컴파일", "class": "build", "shell": "{cmd}(?:cargo\\s+(?:build|test|run|clippy)|dotnet\\s+(?:build|test|publish)|msbuild|cmake\\s+--build|ninja|make|gradlew?(?:\\.bat)?\\s|mvn\\s|go\\s+(?:build|test)|docker\\s+(?:compose\\s+)?build)(?:\\b|(?<=\\s))|(?:{cmd}|-File\\s+[\"']?(?:[^\\s\"']*[\\\\/])?)build\\.(?:ps1|sh|bat|cmd)\\b" },
+    { "id": "playwright-headed", "name": "브라우저 테스트", "class": "build", "shell": "{cmd}playwright\\s+test\\b", "headless": { "remove": "\\s--(?:headed|ui|debug)\\b" } },
+    { "id": "dev-open", "name": "개발 서버 자동 열기", "class": "window", "shell": "\\s--open\\b", "headless": { "remove": "\\s--open\\b(?:=\\S+)?" } },
+    { "id": "chrome-cli", "name": "브라우저", "class": "window", "processes": ["chrome.exe", "msedge.exe", "firefox.exe", "ego.exe"],
+      "shell": "{cmd}(?:chrome|msedge|firefox)(?:\\.exe)?(?=[\"'\\s]|$)(?!.*--headless)",
+      "headless": { "after": "(?:chrome|msedge|firefox)\\.exe[\"']?(?=\\s)|(?<=^|[\\s;&|])(?:chrome|msedge|firefox)(?=\\s)", "insert": " --headless" } },
+    { "id": "ego-browser", "name": "ego 브라우저", "class": "window", "shell": "{cmd}ego-browser(?:\\.\\w+)?\\s+nodejs\\b", "note": "로그인된 브라우저라 헤드리스로 바꾸지 않고 미룹니다." },
+    { "id": "shell-open", "name": "창 열기 명령", "class": "window",
+      "shell": "{cmd}start\\s+(?:\"[^\"]*\"\\s+)?[\"']?(?:https?:|\\S+\\.(?:html?|exe|lnk|png|mp4))|{cmd}explorer(?:\\.exe)?\\s|{cmd}(?:Start-Process|saps|Invoke-Item|ii)\\s(?!.*(?:-NoNewWindow|-WindowStyle\\s+[\"']?Hidden))|\\bwebbrowser\\.open\\(" },
+    { "id": "browser-mcp", "name": "화면 조작 도구", "class": "window", "tool": "^mcp__(?:claude-in-chrome|Claude_Browser|computer-use|remote-devices|playwright|puppeteer|chrome-devtools|cua|node_repl__sky)|^browser_(?!.*headless)" },
+    { "id": "orca-computer", "name": "Orca 화면 조작", "class": "window", "shell": "{cmd}orca(?:\\.\\w+)?\\s+computer\\b" },
+    { "id": "unity-play", "name": "Unity 플레이", "class": "window", "tool": "^mcp__coplay-mcp__play_game$" },
+    { "id": "spawn", "name": "서브 에이전트", "class": "spawn", "tool": "^(?:Agent|Task|Workflow|spawn_agent|invoke_subagent)$" },
+    { "id": "question", "name": "질문", "class": "question", "tool": "^(?:AskUserQuestion|request_user_input|ask_question)$" }
+  ],
+  "holds": [
+    { "id": "git-force", "shell": "{cmd}git(?:\\s+-[cC]\\s+\\S+|\\s+--\\S+)*\\s+push\\b.*\\s[\"']?(?:--force\\S*|-\\w*[fd]\\w*|--mirror|--prune|--delete|[+:]\\S+)(?=\\s|$)", "safe": "\\s(?:--dry-run|-n)(?=\\s|$)", "why": "원격 저장소의 기록을 덮어쓰거나 지우는 작업입니다." },
+    { "id": "git-push", "kind": "push", "shell": "{cmd}git(?:\\s+-[cC]\\s+\\S+|\\s+--\\S+)*\\s+push\\b", "safe": "\\s(?:--dry-run|-n)(?=\\s|$)", "why": "원격 저장소로 전송되는 작업입니다." },
+    { "id": "git-discard", "kind": "discard", "shell": "{cmd}git(?:\\s+-[cC]\\s+\\S+)*\\s+(?:reset\\s+(?:.*\\s)?--hard|clean\\s+-\\w*f|checkout\\s+(?:\\S+\\s+)?--\\s|checkout\\s+\\.|restore\\s(?!.*--staged)|branch\\s+(?:.*\\s)?-D|stash\\s+(?:drop|clear)|filter-branch|reflog\\s+expire)", "why": "저장하지 않은 내용이나 기록이 사라질 수 있습니다." },
+    { "id": "gh-edit", "kind": "edit", "shell": "{cmd}(?:gh|glab)\\s+(?:pr|mr|issue)\\s+(?:create|edit|comment|review)\\b", "why": "외부 서비스에 게시되는 작업입니다." },
+    { "id": "gh-write", "kind": "send", "shell": "{cmd}(?:gh|glab)\\s+(?:(?:pr|mr|issue)\\s+(?:merge|close|delete)|(?:release|repo|gist|workflow|secret)\\s+(?:create|edit|delete|run|set|upload|fork))\\b|{cmd}gh\\s+api\\s+(?!.*(?:-X|--method)[\\s=]?GET\\b).*(?:-X|--method|-f|-F|--field)\\b", "why": "외부 서비스의 내용을 바꾸는 작업입니다." },
+    { "id": "deploy", "kind": "deploy", "shell": "{cmd}(?:(?:npm|pnpm|yarn|bun|cargo|twine)\\s+(?:publish|upload)|(?:npm|pnpm|yarn|bun)\\s+(?:run\\s+)?(?:deploy|release)|vercel|netlify\\s+deploy|firebase\\s+deploy|wrangler\\s+(?:deploy|publish)|fly\\s+deploy|docker\\s+push|terraform\\s+(?:apply|destroy)|kubectl\\s+(?:apply|delete)|(?:aws|gcloud|az)\\s)(?:\\b|(?<=\\s))", "safe": "{cmd}(?:(?:npm|pnpm|cargo)\\s+publish|wrangler\\s+(?:deploy|publish))\\b.*\\s--dry-run(?=\\s|$)|{cmd}kubectl\\s.*\\s--dry-run=(?:client|server)\\b", "why": "배포하거나 비용이 생길 수 있는 작업입니다." },
+    { "id": "http-send", "kind": "send", "shell": "{cmd}(?:curl|wget)(?:\\.exe)?\\s(?!.*(?:localhost|127\\.0\\.0\\.1)).*(?:-X\\s*[\"']?(?:POST|PUT|PATCH|DELETE)|--data|--post|--json|--form|(?<!\\S)(?-i:-d|-F|-T)[\\s\"'@])|Invoke-(?:RestMethod|WebRequest)(?!.*(?:localhost|127\\.0\\.0\\.1)).*-Method\\s+[\"']?(?:POST|PUT|PATCH|DELETE)|{cmd}(?:scp|rsync|sftp|ssh)\\s", "safe": "{cmd}curl(?:\\.exe)?\\s(?!.*(?:-X|--request)).*\\s(?:(?-i:-[a-zA-Z]*G[a-zA-Z]*)|--get)(?=\\s|$)", "why": "외부로 데이터를 보낼 수 있습니다." },
+    { "id": "system", "shell": "{cmd}(?:shutdown|format(?!-)|diskpart|reg\\s+(?:add|delete|import)|schtasks\\s+/(?:create|delete)|sc\\s+(?:create|delete|config)|bcdedit|Stop-Computer|Restart-Computer|Format-Volume|Set-ItemProperty\\s+.*HK)(?:\\b|(?<=\\s))", "why": "Windows 설정을 바꾸는 작업입니다." },
+    { "id": "paid-generate", "kind": "paid", "tool": "^mcp__(?:coplay-mcp__(?:generate_|auto_rig|create_coplay_task)|tripo|claude_ai_Figma__(?:generate_(?:image|vector)|weave_run))", "why": "유료 생성으로 비용이 생길 수 있습니다." },
+    { "id": "mcp-send", "kind": "send", "tool": "^(?!.*weave_run)mcp__(?:claude_ai_|plugin_|claude-artifacts|claude-code-remote|n8n|github|slack|gmail|notion|linear|stripe)(?!.*[-_](?:get|list|read|search|query|find|fetch|describe|view|download)[-_]).*(?:delete|trash|remove|share|send|merge|cancel|submit|invite|access|(?<!claude-artifacts__)publish|[-_]run(?:[-_]|$))", "why": "외부 서비스에서 지우거나 공유하거나 보내는 작업입니다." },
+    { "id": "mcp-external", "kind": "edit", "tool": "^mcp__(?:claude_ai_|plugin_|claude-artifacts|claude-code-remote|n8n|github|slack|gmail|notion|linear|stripe)(?!.*[-_](?:get|list|read|search|query|find|fetch|describe|view|download)[-_])(?!.*(?:delete|trash|remove|share|send|merge|cancel|submit|invite|access|(?<!claude-artifacts__)publish|[-_]run(?:[-_]|$)))(?!.*weave_).*(?:create|update|edit|write|comment|reply|upload|copy|move|batch|use_figma|pin|install|duplicate|restore|resolve|append|insert|clear|publish|[-_](?:set|add)[-_])", "why": "외부 서비스의 내용을 바꾸는 작업입니다." },
+    { "id": "remote-agent", "kind": "send", "tool": "^(?:RemoteTrigger|SendToProject|PushNotification|CronCreate)$", "why": "이 PC 밖에서 실행되거나 전송되는 작업입니다." }
+  ],
+  "services": [],
+  "games": {
+    "light": ["League of Legends.exe", "MapleStory.exe", "StarCraft.exe", "DNF.exe", "SlayTheSpire2.exe", "Stacklands.exe", "Among Us.exe", "DDLC.exe", "LimbusCompany.exe", "RimWorldWin64.exe", "dontstarve_steam_x64.exe", "Sephiria.exe", "TaskBarHero.exe", "Buckshot Roulette.exe", "CoreKeeper.exe"],
+    "heavy": ["MonsterHunterWilds.exe", "SB-Win64-Shipping.exe", "re9.exe", "RDR2.exe", "HogwartsLegacy.exe", "DuneSandbox-Win64-Shipping.exe", "EscapeFromTarkov.exe", "TslGame.exe", "Diablo IV.exe", "helldivers2.exe", "LOP-Win64-Shipping.exe", "Marvel-Win64-Shipping.exe", "VALORANT-Win64-Shipping.exe"],
+    "ignore": ["wallpaper64.exe", "wallpaper32.exe", "LeagueClientUx.exe", "LeagueClient.exe", "RiotClientServices.exe", "df_launcher.exe", "client.exe", "crosvm.exe", "GGDLauncher.exe", "msw.exe", "steam.exe", "steamwebhelper.exe", "EpicGamesLauncher.exe", "CrashReportClient.exe", "UnityCrashHandler64.exe"],
+    "extra": []
+  },
+  "limits": { "heavyVramMb": 4500, "heavyRamMb": 8000, "measureSeconds": 90, "gpuTaskFreeVramMb": 6000, "buildMaxCpuPercent": 50, "buildFreeRamMb": 6000, "maxSubagents": 2, "heavyProcessVramMb": 700, "answerSeconds": 60, "idleMinutes": 30, "nightContinues": 10, "gameExitSeconds": 45 }
+}

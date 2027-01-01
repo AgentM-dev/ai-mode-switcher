@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>ams-hook</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <!-- 형식별 JSON 코드는 HookJson에 있다. 경고는 공용 제네릭 함수(Store.Read 등)에서만 나온다. -->
+    <NoWarn>$(NoWarn);IL2026;IL3050</NoWarn>
+    <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 나눠 주는 파일에 빌드한 컴퓨터의 폴더 경로가 남지 않게 한다 -->
+    <LinkerArg Include="/PDBALTPATH:ams-hook.pdb" />
+    <ProjectReference Include="..\Core\ModeSwitcher.Core.csproj" />
+  </ItemGroup>
+</Project>
